@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0052CC">
+    <title>帮好手 - 智能购物助手</title>
+    
+    <!-- 引入Vant UI组件库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@4.8.5/lib/index.css" />
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vant/icons@4.8.5/dist/index.min.css" />
+    <!-- 引入ECharts图表库 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- 引入Vue 3 -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.15/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vant@4.8.5/lib/vant.min.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 登录/注册遮罩层 -->
+        <van-overlay :show="showAuthOverlay" @click="showAuthOverlay = false" z-index="1000">
+            <div class="auth-container" @click.stop>
+                <div class="auth-header">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%230052CC' width='100' height='100' rx='20'/%3E%3Ctext x='50' y='65' text-anchor='middle' fill='white' font-size='40' font-weight='bold'%3E帮%3C/text%3E%3C/svg%3E" alt="帮好手" class="auth-logo">
+                    <h2>帮好手</h2>
+                    <p class="auth-slogan">没有难购物，只有不想动</p>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div v-if="authMode === 'login'" class="auth-form">
+                    <van-form @submit="handleLogin">
+                        <van-cell-group inset>
+                            <van-field
+                                v-model="loginForm.phone"
+                                name="phone"
+                                label="手机号"
+                                placeholder="请输入手机号"
+                                :rules="[{ required: true, message: '请输入手机号' }, { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确' }]"
+                                type="tel"
+                            />
+                            <van-field
+                                v-model="loginForm.password"
+                                type="password"
+                                name="password"
+                                label="密码"
+                                placeholder="请输入密码"
+                                :rules="[{ required: true, message: '请输入密码' }]"
+                            />
+                        </van-cell-group>
+                        <div style="margin: 16px;">
+                            <van-button round block type="primary" native-type="submit" :loading="authLoading">
+                                登录
+                            </van-button>
+                        </div>
+                    </van-form>
+                    <div class="auth-switch">
+                        还没有账号？<span @click="authMode = 'register'">立即注册</span>
+                    </div>
+                </div>
+                
+                <!-- 注册表单 -->
+                <div v-else class="auth-form">
+                    <van-form @submit="handleRegister">
+                        <van-cell-group inset>
+                            <van-field
+                                v-model="registerForm.phone"
+                                name="phone"
+                                label="手机号"
+                                placeholder="请输入手机号"
+                                :rules="[{ required: true, message: '请输入手机号' }, { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确' }]"
+                                type="tel"
+                            />
+                            <van-field
+                                v-model="registerForm.smsCode"
+                                name="smsCode"
+                                label="验证码"
+                                placeholder="请输入验证码"
+                                :rules="[{ required: true, message: '请输入验证码' }]"
+                                type="number"
+                            >
+                                <template #button>
+                                    <van-button size="small" type="primary" plain @click="sendSmsCode" :disabled="smsCountdown > 0">
+                                        {{ smsCountdown > 0 ? `${smsCountdown}s后重发` : '获取验证码' }}
+                                    </van-button>
+                                </template>
+                            </van-field>
+                            <van-field
+                                v-model="registerForm.password"
+                                type="password"
+                                name="password"
+                                label="设置密码"
+                                placeholder="请设置6-20位密码"
+                                :rules="[{ required: true, message: '请设置密码' }, { pattern: /^.{6,20}$/, message: '密码需6-20位' }]"
+                            />
+                            <van-field
+                                v-model="registerForm.confirmPassword"
+                                type="password"
+                                name="confirmPassword"
+                                label="确认密码"
+                                placeholder="请再次输入密码"
+                                :rules="[{ required: true, message: '请确认密码' }]"
+                            />
+                        </van-cell-group>
+                        <div style="margin: 16px;">
+                            <van-button round block type="primary" native-type="submit" :loading="authLoading">
+                                注册
+                            </van-button>
+                        </div>
+                    </van-form>
+                    <div class="auth-switch">
+                        已有账号？<span @click="authMode = 'login'">返回登录</span>
+                    </div>
+                </div>
+                
+                <div class="auth-close" @click="showAuthOverlay = false">
+                    <van-icon name="close" size="24" color="#999"/>
+                </div>
+            </div>
+        </van-overlay>
+        
+        <!-- 主内容区 -->
+        <template v-if="isLoggedIn || !requireLogin">
+            <!-- 首页 -->
+            <div v-show="activeTab === 'home'" class="page-content">
+                <!-- 顶部搜索栏 -->
+                <div class="search-header">
+                    <div class="search-box" @click="showSearchPage">
+                        <van-icon name="search" color="#999" size="18"/>
+                        <span>搜索商品、优惠券、价格</span>
+                    </div>
+                </div>
+                
+                <!-- 场景分类 -->
+                <div class="section">
+                    <div class="section-title">场景化选购</div>
+                    <div class="scenario-grid">
+                        <div class="scenario-item" v-for="scenario in scenarios" :key="scenario.id" @click="goToScenario(scenario)">
+                            <div class="scenario-icon" :style="{ background: scenario.color }">
+                                <van-icon :name="scenario.icon" size="28" color="white"/>
+                            </div>
+                            <span>{{ scenario.name }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 今日精选 -->
+                <div class="section">
+                    <div class="section-title">
+                        <span>今日精选</span>
+                        <van-tag type="primary" size="small">实时更新</van-tag>
+                    </div>
+                    <div class="product-list">
+                        <div class="product-card" v-for="product in dailyPicks" :key="product.id" @click="goToProduct(product)">
+                            <div class="product-image">
+                                <img :src="product.image" :alt="product.name">
+                                <div class="price-badge" v-if="product.discount">
+                                    {{ product.discount }}折
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">{{ product.name }}</div>
+                                <div class="product-tags">
+                                    <van-tag v-for="tag in product.tags" :key="tag" size="small" type="primary" plain>{{ tag }}</van-tag>
+                                </div>
+                                <div class="product-price">
+                                    <span class="current-price">¥{{ product.currentPrice }}</span>
+                                    <span class="original-price">¥{{ product.originalPrice }}</span>
+                                </div>
+                                <div class="platform-tags">
+                                    <van-tag v-for="p in product.platforms" :key="p" size="small" :type="getPlatformType(p)">{{ p }}</van-tag>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 优惠券专区 -->
+                <div class="section">
+                    <div class="section-title">
+                        <span>热门优惠券</span>
+                        <span class="more-link" @click="goToCoupons">查看更多 ></span>
+                    </div>
+                    <div class="coupon-horizontal-list">
+                        <div class="coupon-card-small" v-for="coupon in hotCoupons" :key="coupon.id" @click="claimCoupon(coupon)">
+                            <div class="coupon-amount">
+                                <span class="currency">¥</span>
+                                <span class="value">{{ coupon.value }}</span>
+                            </div>
+                            <div class="coupon-condition">{{ coupon.condition }}</div>
+                            <div class="coupon-source">
+                                <van-tag size="small" :type="getPlatformType(coupon.platform)">{{ coupon.platform }}</van-tag>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 对比页 -->
+            <div v-show="activeTab === 'compare'" class="page-content">
+                <div class="page-header">
+                    <h2>商品对比</h2>
+                </div>
+                
+                <!-- 场景选择 -->
+                <div class="scenario-selector">
+                    <van-tabs v-model:active="compareScenario" @change="loadComparisonData">
+                        <van-tab v-for="scenario in compareScenarios" :key="scenario.id" :name="scenario.id" :title="scenario.name">
+                        </van-tab>
+                    </van-tabs>
+                </div>
+                
+                <!-- 对比商品选择 -->
+                <div class="compare-selection">
+                    <div class="compare-item" v-for="(item, index) in compareList" :key="index" @click="showProductPicker(index)">
+                        <img :src="item.image || 'https://via.placeholder.com/80'" :alt="item.name">
+                        <div class="compare-item-info">
+                            <span>{{ item.name || '点击添加商品' }}</span>
+                        </div>
+                        <van-icon name="add" v-if="!item.name" size="24"/>
+                        <van-icon name="close" v-else @click.stop="removeCompareItem(index)"/>
+                    </div>
+                    <div class="compare-actions">
+                        <van-button type="primary" block @click="generateComparison" :disabled="compareList.filter(i => i.name).length < 2">
+                            开始对比
+                        </van-button>
+                    </div>
+                </div>
+                
+                <!-- 对比结果 -->
+                <div class="comparison-result" v-if="showComparisonResult">
+                    <div class="comparison-table">
+                        <div class="comparison-row header">
+                            <div class="comparison-cell"></div>
+                            <div class="comparison-cell" v-for="item in compareList.filter(i => i.name)" :key="item.id">
+                                <img :src="item.image" :alt="item.name">
+                                <span>{{ item.name }}</span>
+                            </div>
+                        </div>
+                        <div class="comparison-row" v-for="param in compareParams" :key="param.key">
+                            <div class="comparison-cell label">{{ param.name }}</div>
+                            <div class="comparison-cell" v-for="item in compareList.filter(i => i.name)" :key="item.id">
+                                <span :class="getComparisonClass(param.key, item[param.key], compareList.filter(i => i.name))">
+                                    {{ item[param.key] || '-' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="comparison-row">
+                            <div class="comparison-cell label">最低价</div>
+                            <div class="comparison-cell price" v-for="item in compareList.filter(i => i.name)" :key="item.id">
+                                <span class="highlight">¥{{ item.lowestPrice }}</span>
+                            </div>
+                        </div>
+                        <div class="comparison-row">
+                            <div class="comparison-cell label">优惠券</div>
+                            <div class="comparison-cell" v-for="item in compareList.filter(i => i.name)" :key="item.id">
+                                <span class="coupon-saved">省¥{{ item.couponSaving }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 价格曲线页 -->
+            <div v-show="activeTab === 'price'" class="page-content">
+                <div class="page-header">
+                    <h2>价格曲线</h2>
+                </div>
+                
+                <!-- 搜索框 -->
+                <div class="price-search-box">
+                    <van-search
+                        v-model="priceSearchKeyword"
+                        placeholder="输入商品名称/链接查询价格"
+                        @search="searchPrice"
+                        show-action
+                        @cancel="priceSearchKeyword = ''"
+                    />
+                </div>
+                
+                <!-- 快捷平台标签 -->
+                <div class="platform-tags-horizontal">
+                    <van-tag 
+                        v-for="platform in allPlatforms" 
+                        :key="platform"
+                        :type="selectedPlatforms.includes(platform) ? 'primary' : 'default'"
+                        @click="togglePlatform(platform)"
+                        class="platform-tag"
+                    >
+                        {{ platform }}
+                    </van-tag>
+                </div>
+                
+                <!-- 时间范围选择 -->
+                <div class="time-range-selector">
+                    <van-radio-group v-model="timeRange" direction="horizontal" @change="updatePriceChart">
+                        <van-radio :name="7">7天</van-radio>
+                        <van-radio :name="30">30天</van-radio>
+                        <van-radio :name="90">90天</van-radio>
+                        <van-radio :name="180">180天</van-radio>
+                    </van-radio-group>
+                </div>
+                
+                <!-- 价格图表 -->
+                <div class="price-chart-container" v-if="currentProductPrice">
+                    <div class="price-chart-header">
+                        <div class="current-product">
+                            <img :src="currentProductPrice.image" :alt="currentProductPrice.name">
+                            <div>
+                                <div class="product-name">{{ currentProductPrice.name }}</div>
+                                <div class="product-meta">{{ currentProductPrice.platform }} | {{ currentProductPrice.skuId }}</div>
+                            </div>
+                        </div>
+                        <div class="price-summary">
+                            <div class="current-price">
+                                <span class="label">当前价</span>
+                                <span class="value">¥{{ currentProductPrice.currentPrice }}</span>
+                            </div>
+                            <div class="lowest-price">
+                                <span class="label">历史最低</span>
+                                <span class="value">¥{{ currentProductPrice.lowestPrice }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="priceChart" class="price-echart"></div>
+                    
+                    <!-- 价格异常提醒 -->
+                    <div class="price-alert-section">
+                        <div class="alert-title">
+                            <van-icon name="bell" color="#FF4D4F"/>
+                            <span>价格异常提醒</span>
+                        </div>
+                        <div class="alert-description">
+                            设置目标价格，当商品降价时自动通知您
+                        </div>
+                        <van-field
+                            v-model="targetPrice"
+                            type="number"
+                            placeholder="输入目标价格 ¥"
+                            label="目标价"
+                        />
+                        <van-button type="primary" block @click="setPriceAlert" :disabled="!targetPrice">
+                            设置提醒
+                        </van-button>
+                    </div>
+                    
+                    <!-- 价格分析 -->
+                    <div class="price-analysis">
+                        <div class="analysis-title">
+                            <van-icon name="chart-trending" color="#0052CC"/>
+                            <span>价格走势分析</span>
+                        </div>
+                        <div class="analysis-content">
+                            <div class="analysis-item">
+                                <span class="label">价格趋势</span>
+                                <span class="value" :class="priceTrend.class">{{ priceTrend.text }}</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="label">价格波动</span>
+                                <span class="value">{{ priceVolatility }}</span>
+                            </div>
+                            <div class="analysis-item">
+                                <span class="label">优惠力度</span>
+                                <span class="value highlight">{{ discountLevel }}</span>
+                            </div>
+                            <div class="analysis-item warning" v-if="priceManipulationDetected">
+                                <van-icon name="warning" color="#FF4D4F"/>
+                                <span>检测到价格操纵：先涨后降</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 搜索结果列表 -->
+                <div class="price-results" v-if="priceSearchResults.length > 0">
+                    <div class="results-title">搜索结果</div>
+                    <div class="result-item" v-for="result in priceSearchResults" :key="result.id" @click="selectPriceProduct(result)">
+                        <img :src="result.image" :alt="result.name">
+                        <div class="result-info">
+                            <div class="result-name">{{ result.name }}</div>
+                            <div class="result-price">
+                                <span class="current">¥{{ result.currentPrice }}</span>
+                                <span class="lowest">最低: ¥{{ result.lowestPrice }}</span>
+                            </div>
+                            <div class="result-platform">
+                                <van-tag size="small" :type="getPlatformType(result.platform)">{{ result.platform }}</van-tag>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 优惠券页 -->
+            <div v-show="activeTab === 'coupons'" class="page-content">
+                <div class="page-header">
+                    <h2>优惠券中心</h2>
+                </div>
+                
+                <!-- 搜索框 -->
+                <div class="coupon-search-box">
+                    <van-search
+                        v-model="couponSearchKeyword"
+                        placeholder="搜索商品/平台/类型优惠券"
+                        @search="searchCoupons"
+                        show-action
+                        @cancel="couponSearchKeyword = ''"
+                    />
+                </div>
+                
+                <!-- 优惠券分类 -->
+                <div class="coupon-categories">
+                    <van-tabs v-model:active="couponCategory" @change="filterCoupons">
+                        <van-tab name="all" title="全部"></van-tab>
+                        <van-tab name="platform" title="平台券"></van-tab>
+                        <van-tab name="shop" title="店铺券"></van-tab>
+                        <van-tab name="category" title="品类券"></van-tab>
+                    </van-tabs>
+                </div>
+                
+                <!-- 优惠券列表 -->
+                <div class="coupon-list">
+                    <div class="coupon-card" v-for="coupon in filteredCoupons" :key="coupon.id">
+                        <div class="coupon-left">
+                            <div class="coupon-value">
+                                <span class="currency">¥</span>
+                                <span class="amount">{{ coupon.value }}</span>
+                            </div>
+                            <div class="coupon-condition">
+                                {{ coupon.condition }}
+                            </div>
+                        </div>
+                        <div class="coupon-right">
+                            <div class="coupon-name">{{ coupon.name }}</div>
+                            <div class="coupon-detail">{{ coupon.detail }}</div>
+                            <div class="coupon-expire">
+                                <van-icon name="clock" size="12"/>
+                                {{ coupon.expireDate }}
+                            </div>
+                            <div class="coupon-platform">
+                                <van-tag :type="getPlatformType(coupon.platform)" size="small">{{ coupon.platform }}</van-tag>
+                                <van-tag type="primary" size="small" v-if="coupon.stacked">可叠加</van-tag>
+                            </div>
+                            <van-button type="primary" size="small" @click="claimCoupon(coupon)" :disabled="coupon.claimed">
+                                {{ coupon.claimed ? '已领取' : '立即领取' }}
+                            </van-button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 智能组合计算器 -->
+                <div class="coupon-calculator">
+                    <div class="calculator-title">
+                        <van-icon name="calculator" color="#0052CC"/>
+                        <span>优惠券智能组合</span>
+                    </div>
+                    <van-field
+                        v-model="calcOriginalPrice"
+                        type="number"
+                        placeholder="输入商品原价 ¥"
+                        label="原价"
+                    />
+                    <div class="coupon-selection">
+                        <div class="selection-title">选择可用优惠券</div>
+                        <van-checkbox-group v-model="selectedCoupons" direction="horizontal">
+                            <van-checkbox 
+                                v-for="coupon in availableCoupons" 
+                                :key="coupon.id" 
+                                :name="coupon.id"
+                                shape="square"
+                            >
+                                ¥{{ coupon.value }}
+                            </van-checkbox>
+                        </van-checkbox-group>
+                    </div>
+                    <div class="calc-result" v-if="calcOriginalPrice">
+                        <div class="result-row">
+                            <span>原价</span>
+                            <span>¥{{ calcOriginalPrice }}</span>
+                        </div>
+                        <div class="result-row">
+                            <span>优惠金额</span>
+                            <span class="saved">-¥{{ calculateSavings() }}</span>
+                        </div>
+                        <div class="result-row final">
+                            <span>最终价</span>
+                            <span class="highlight">¥{{ calculateFinalPrice() }}</span>
+                        </div>
+                        <div class="result-tip" v-if="calculateSavings() > 0">
+                            <van-icon name="success" color="#07C160"/>
+                            已为您智能组合最优优惠方案，省¥{{ calculateSavings() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 评价分析页 -->
+            <div v-show="activeTab === 'reviews'" class="page-content">
+                <div class="page-header">
+                    <h2>真实评价</h2>
+                </div>
+                
+                <!-- 搜索商品评价 -->
+                <div class="review-search-box">
+                    <van-search
+                        v-model="reviewSearchKeyword"
+                        placeholder="输入商品名称查询真实评价"
+                        @search="searchReviews"
+                        show-action
+                    />
+                </div>
+                
+                <!-- 评价分析结果 -->
+                <div class="review-analysis" v-if="currentReviewProduct">
+                    <div class="product-header">
+                        <img :src="currentReviewProduct.image" :alt="currentReviewProduct.name">
+                        <div class="product-info">
+                            <div class="name">{{ currentReviewProduct.name }}</div>
+                            <div class="rating">
+                                <van-rate v-model="currentReviewProduct.rating" readonly allow-half/>
+                                <span>{{ currentReviewProduct.rating }}分</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 情感分析概览 -->
+                    <div class="sentiment-overview">
+                        <div class="sentiment-chart">
+                            <div class="positive" :style="{ width: currentReviewProduct.positiveRate + '%' }">
+                                {{ currentReviewProduct.positiveRate }}%
+                            </div>
+                            <div class="negative" :style="{ width: (100 - currentReviewProduct.positiveRate) + '%' }">
+                                {{ 100 - currentReviewProduct.positiveRate }}%
+                            </div>
+                        </div>
+                        <div class="sentiment-label">
+                            <span>好评 {{ currentReviewProduct.positiveRate }}%</span>
+                            <span>差评 {{ 100 - currentReviewProduct.positiveRate }}%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 高频关键词 -->
+                    <div class="keywords-section">
+                        <div class="keywords-title">高频关键词</div>
+                        <div class="keywords-content">
+                            <div class="keyword-category">
+                                <div class="category-label positive">
+                                    <van-icon name="good" color="#07C160"/>
+                                    <span>好评关键词</span>
+                                </div>
+                                <div class="keyword-tags">
+                                    <van-tag 
+                                        v-for="(count, keyword) in currentReviewProduct.positiveKeywords" 
+                                        :key="keyword"
+                                        type="primary"
+                                        size="large"
+                                    >
+                                        {{ keyword }} ({{ count }})
+                                    </van-tag>
+                                </div>
+                            </div>
+                            <div class="keyword-category">
+                                <div class="category-label negative">
+                                    <van-icon name="fail" color="#FF4D4F"/>
+                                    <span>差评关键词</span>
+                                </div>
+                                <div class="keyword-tags">
+                                    <van-tag 
+                                        v-for="(count, keyword) in currentReviewProduct.negativeKeywords" 
+                                        :key="keyword"
+                                        type="danger"
+                                        size="large"
+                                    >
+                                        {{ keyword }} ({{ count }})
+                                    </van-tag>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 精选评价 -->
+                    <div class="reviews-highlight">
+                        <div class="highlight-title">精选评价</div>
+                        <div class="review-item" v-for="(review, index) in currentReviewProduct.highlightedReviews" :key="index">
+                            <div class="review-header">
+                                <div class="user">
+                                    <img :src="review.avatar" :alt="review.user">
+                                    <span>{{ review.user }}</span>
+                                </div>
+                                <van-rate v-model="review.rating" readonly size="12"/>
+                            </div>
+                            <div class="review-content">{{ review.content }}</div>
+                            <div class="review-meta">
+                                <span>{{ review.date }}</span>
+                                <span>{{ review.spec }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买建议 -->
+                    <div class="purchase-advice">
+                        <div class="advice-title">
+                            <van-icon name="bulb-o" color="#0052CC"/>
+                            <span>购买建议</span>
+                        </div>
+                        <div class="advice-content">
+                            <div class="advice-item positive" v-for="(item, index) in currentReviewProduct.advice.pros" :key="'pro'+index">
+                                <van-icon name="plus" color="#07C160"/>
+                                <span>{{ item }}</span>
+                            </div>
+                            <div class="advice-item negative" v-for="(item, index) in currentReviewProduct.advice.cons" :key="'con'+index">
+                                <van-icon name="minus" color="#FF4D4F"/>
+                                <span>{{ item }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 我的页面 -->
+            <div v-show="activeTab === 'profile'" class="page-content">
+                <div class="profile-header">
+                    <div class="user-info">
+                        <img :src="userInfo.avatar || 'https://via.placeholder.com/60'" :alt="userInfo.name" class="avatar">
+                        <div class="info">
+                            <div class="name">{{ userInfo.name || '未登录' }}</div>
+                            <div class="phone">{{ userInfo.phone || '登录后享受更多功能' }}</div>
+                        </div>
+                    </div>
+                    <van-button v-if="!isLoggedIn" type="primary" size="small" @click="showAuthOverlay = true">
+                        登录/注册
+                    </van-button>
+                    <van-button v-else type="primary" size="small" plain @click="handleLogout">
+                        退出登录
+                    </van-button>
+                </div>
+                
+                <!-- 统计卡片 -->
+                <div class="stats-cards" v-if="isLoggedIn">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ userStats.savedAmount }}</div>
+                        <div class="stat-label">已省金额</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ userStats.coupons }}</div>
+                        <div class="stat-label">优惠券</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ userStats.alerts }}</div>
+                        <div class="stat-label">价格提醒</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ userStats.favorites }}</div>
+                        <div class="stat-label">收藏商品</div>
+                    </div>
+                </div>
+                
+                <!-- 功能菜单 -->
+                <div class="menu-section">
+                    <div class="menu-item" @click="goToFavorites">
+                        <van-icon name="star" color="#FFD700" size="20"/>
+                        <span>我的收藏</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToPriceAlerts">
+                        <van-icon name="bell" color="#FF4D4F" size="20"/>
+                        <span>价格提醒</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToMyCoupons">
+                        <van-icon name="coupon" color="#0052CC" size="20"/>
+                        <span>我的优惠券</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToHistory">
+                        <van-icon name="clock" color="#07C160" size="20"/>
+                        <span>浏览历史</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-item" @click="goToSettings">
+                        <van-icon name="setting" color="#666" size="20"/>
+                        <span>设置</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToHelp">
+                        <van-icon name="question" color="#666" size="20"/>
+                        <span>帮助中心</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToFeedback">
+                        <van-icon name="chat" color="#666" size="20"/>
+                        <span>意见反馈</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                    <div class="menu-item" @click="goToAbout">
+                        <van-icon name="info" color="#666" size="20"/>
+                        <span>关于帮好手</span>
+                        <van-icon name="arrow" color="#999" size="16"/>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏 -->
+            <van-tabbar v-model="activeTab" active-color="#0052CC" inactive-color="#999">
+                <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
+                <van-tabbar-item name="compare" icon="chart-bars">对比</van-tabbar-item>
+                <van-tabbar-item name="price" icon="line-chart">价格</van-tabbar-item>
+                <van-tabbar-item name="coupons" icon="coupon">优惠</van-tabbar-item>
+                <van-tabbar-item name="reviews" icon="comment">评价</van-tabbar-item>
+                <van-tabbar-item name="profile" icon="user">我的</van-tabbar-item>
+            </van-tabbar>
+        </template>
+        
+        <!-- 未登录提示 -->
+        <template v-else>
+            <div class="login-required">
+                <van-icon name="lock" size="64" color="#999"/>
+                <h3>请先登录</h3>
+                <p>登录后即可使用帮好手的所有功能</p>
+                <van-button type="primary" block @click="showAuthOverlay = true">
+                    立即登录/注册
+                </van-button>
+            </div>
+        </template>
+    </div>
+    
+    <!-- 搜索页面 -->
+    <van-popup v-model:show="showSearchPageFlag" position="right" style="width: 100%; height: 100%" z-index="2000">
+        <div class="search-page">
+            <div class="search-header-bar">
+                <van-icon name="arrow-left" size="20" @click="showSearchPageFlag = false"/>
+                <van-search
+                    v-model="globalSearchKeyword"
+                    placeholder="搜索商品、优惠券、价格"
+                    @search="performGlobalSearch"
+                    show-action
+                    autofocus
+                />
+            </div>
+            <div class="search-history" v-if="searchHistory.length > 0">
+                <div class="history-header">
+                    <span>搜索历史</span>
+                    <span class="clear" @click="clearSearchHistory">清空</span>
+                </div>
+                <div class="history-tags">
+                    <van-tag 
+                        v-for="(item, index) in searchHistory" 
+                        :key="index" 
+                        type="primary" 
+                        plain 
+                        size="large"
+                        @click="globalSearchKeyword = item; performGlobalSearch()"
+                    >
+                        {{ item }}
+                    </van-tag>
+                </div>
+            </div>
+            <div class="hot-searches">
+                <div class="hot-title">热门搜索</div>
+                <div class="hot-tags">
+                    <van-tag 
+                        v-for="(item, index) in hotSearches" 
+                        :key="index" 
+                        type="primary" 
+                        size="large"
+                        @click="globalSearchKeyword = item; performGlobalSearch()"
+                    >
+                        {{ item }}
+                    </van-tag>
+                </div>
+            </div>
+            <div class="search-results" v-if="globalSearchResults.length > 0">
+                <div class="result-category">
+                    <div class="category-title">商品</div>
+                    <div class="result-item" v-for="item in globalSearchResults.filter(r => r.type === 'product')" :key="item.id" @click="goToProduct(item)">
+                        <img :src="item.image" :alt="item.name">
+                        <div class="info">
+                            <div class="name">{{ item.name }}</div>
+                            <div class="price">¥{{ item.price }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-category">
+                    <div class="category-title">优惠券</div>
+                    <div class="result-item" v-for="item in globalSearchResults.filter(r => r.type === 'coupon')" :key="item.id" @click="goToCouponDetail(item)">
+                        <div class="coupon-badge">
+                            <span>¥{{ item.value }}</span>
+                        </div>
+                        <div class="info">
+                            <div class="name">{{ item.name }}</div>
+                            <div class="condition">{{ item.condition }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </van-popup>
+    
+    <!-- 商品选择器 -->
+    <van-popup v-model:show="showProductPickerFlag" position="bottom" style="height: 80%" z-index="2000">
+        <div class="product-picker">
+            <div class="picker-header">
+                <span>选择商品</span>
+                <van-icon name="close" size="20" @click="showProductPickerFlag = false"/>
+            </div>
+            <van-search
+                v-model="productPickerSearch"
+                placeholder="搜索商品"
+                @search="searchForPicker"
+            />
+            <div class="picker-list">
+                <div class="picker-item" v-for="item in productPickerResults" :key="item.id" @click="selectProductForCompare(item)">
+                    <img :src="item.image" :alt="item.name">
+                    <div class="info">
+                        <div class="name">{{ item.name }}</div>
+                        <div class="price">¥{{ item.price }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </van-popup>
+    
+    <!-- 消息提示 -->
+    <van-toast v-model:show="toast.show" :type="toast.type" :duration="toast.duration">
+        {{ toast.message }}
+    </van-toast>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

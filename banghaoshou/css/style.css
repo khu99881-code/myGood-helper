@@ -1,0 +1,1626 @@
+/* 
+  帮好手 - 智能购物助手
+  移动端样式表
+  Author: MiniMax Agent
+  Date: 2025-12-23
+*/
+
+/* 全局重置和基础样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #0052CC;
+    --primary-light: #3378FF;
+    --primary-dark: #003D99;
+    --secondary-color: #FF4D4F;
+    --success-color: #07C160;
+    --warning-color: #FFB800;
+    --text-primary: #1F2937;
+    --text-secondary: #6B7280;
+    --text-tertiary: #9CA3AF;
+    --bg-primary: #F5F7FA;
+    --bg-white: #FFFFFF;
+    --border-color: #E5E7EB;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: 14px;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+#app {
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* 页面内容区域 */
+.page-content {
+    padding: 12px;
+    padding-bottom: 80px;
+    min-height: calc(100vh - 50px);
+}
+
+/* 登录遮罩层样式 */
+.auth-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 360px;
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    box-shadow: var(--shadow-lg);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.auth-header h2 {
+    font-size: 24px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.auth-slogan {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.auth-form {
+    width: 100%;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.auth-switch span {
+    color: var(--primary-color);
+    cursor: pointer;
+}
+
+.auth-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    cursor: pointer;
+}
+
+/* 搜索头部 */
+.search-header {
+    padding: 12px 0;
+    position: sticky;
+    top: 0;
+    background: var(--bg-primary);
+    z-index: 100;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg-white);
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+    color: var(--text-tertiary);
+    font-size: 14px;
+}
+
+.search-box:active {
+    background: #f0f0f0;
+}
+
+/* 区块标题 */
+.section {
+    margin-bottom: 20px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.section-title .more-link {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    font-weight: normal;
+    margin-left: auto;
+}
+
+/* 场景网格 */
+.scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.scenario-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 8px;
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.scenario-item:active {
+    transform: scale(0.95);
+}
+
+.scenario-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scenario-item span {
+    font-size: 12px;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+/* 商品列表 */
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.product-card {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.product-card:active {
+    box-shadow: var(--shadow-md);
+}
+
+.product-image {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.price-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 2px 6px;
+    background: var(--secondary-color);
+    color: white;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+.product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.product-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.product-tags .van-tag {
+    font-size: 10px;
+}
+
+.product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.current-price {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.original-price {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+}
+
+.platform-tags {
+    display: flex;
+    gap: 4px;
+}
+
+/* 优惠券横向列表 */
+.coupon-horizontal-list {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.coupon-horizontal-list::-webkit-scrollbar {
+    display: none;
+}
+
+.coupon-card-small {
+    flex-shrink: 0;
+    width: 100px;
+    padding: 10px;
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF4D4F 100%);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    cursor: pointer;
+}
+
+.coupon-card-small:active {
+    transform: scale(0.95);
+}
+
+.coupon-amount {
+    color: white;
+    margin-bottom: 4px;
+}
+
+.coupon-amount .currency {
+    font-size: 12px;
+}
+
+.coupon-amount .value {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.coupon-condition {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 4px;
+}
+
+.coupon-source .van-tag {
+    font-size: 10px;
+}
+
+/* 页面头部 */
+.page-header {
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    background: var(--bg-primary);
+    z-index: 100;
+}
+
+.page-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* 对比页样式 */
+.scenario-selector {
+    margin-bottom: 16px;
+}
+
+.compare-selection {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.compare-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.compare-item:active {
+    background: #f9f9f9;
+}
+
+.compare-item img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.compare-item-info {
+    flex: 1;
+    color: var(--text-tertiary);
+}
+
+.compare-actions {
+    margin-top: 12px;
+}
+
+/* 对比结果表格 */
+.comparison-result {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.comparison-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.comparison-row {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.comparison-row:last-child {
+    border-bottom: none;
+}
+
+.comparison-row.header {
+    background: var(--bg-primary);
+    position: sticky;
+    top: 0;
+}
+
+.comparison-cell {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px;
+    min-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comparison-cell.label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comparison-cell img {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto 4px;
+}
+
+.comparison-cell.highlight {
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+.comparison-cell.better {
+    color: var(--success-color);
+}
+
+.comparison-cell.worse {
+    color: var(--secondary-color);
+}
+
+.comparison-cell.price .highlight {
+    font-size: 16px;
+}
+
+.coupon-saved {
+    color: var(--success-color);
+    font-weight: 500;
+}
+
+/* 价格曲线页样式 */
+.price-search-box {
+    margin-bottom: 12px;
+}
+
+.platform-tags-horizontal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.platform-tag {
+    cursor: pointer;
+    user-select: none;
+}
+
+.platform-tag:active {
+    opacity: 0.7;
+}
+
+.time-range-selector {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+/* 价格图表容器 */
+.price-chart-container {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.price-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.current-product {
+    display: flex;
+    gap: 12px;
+}
+
+.current-product img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.current-product .product-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    max-width: 180px;
+}
+
+.current-product .product-meta {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.price-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.current-price,
+.lowest-price {
+    text-align: right;
+}
+
+.current-price .label,
+.lowest-price .label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    display: block;
+}
+
+.current-price .value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.lowest-price .value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--success-color);
+}
+
+.price-echart {
+    width: 100%;
+    height: 200px;
+}
+
+/* 价格异常提醒 */
+.price-alert-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.alert-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.alert-description {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+}
+
+/* 价格分析 */
+.price-analysis {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.analysis-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.analysis-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.analysis-item {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px;
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+}
+
+.analysis-item .label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.analysis-item .value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.analysis-item .value.up {
+    color: var(--secondary-color);
+}
+
+.analysis-item .value.down {
+    color: var(--success-color);
+}
+
+.analysis-item .value.highlight {
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+.analysis-item.warning {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFF2F0;
+    color: var(--secondary-color);
+    font-size: 13px;
+}
+
+/* 搜索结果 */
+.price-results {
+    margin-top: 16px;
+}
+
+.results-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.result-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.result-item:active {
+    background: #f9f9f9;
+}
+
+.result-item img {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.result-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.result-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.result-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.result-price .current {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.result-price .lowest {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* 优惠券页样式 */
+.coupon-search-box {
+    margin-bottom: 12px;
+}
+
+.coupon-categories {
+    margin-bottom: 16px;
+}
+
+.coupon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.coupon-card {
+    display: flex;
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.coupon-card:active {
+    transform: scale(0.98);
+}
+
+.coupon-left {
+    width: 90px;
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF4D4F 100%);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.coupon-value {
+    margin-bottom: 4px;
+}
+
+.coupon-value .currency {
+    font-size: 14px;
+}
+
+.coupon-value .amount {
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.coupon-condition {
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+.coupon-right {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.coupon-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.coupon-detail {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.coupon-expire {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+.coupon-platform {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+/* 优惠券计算器 */
+.coupon-calculator {
+    margin-top: 20px;
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    padding: 16px;
+}
+
+.calculator-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.coupon-selection {
+    margin: 16px 0;
+}
+
+.selection-title {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.coupon-selection .van-checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.coupon-selection .van-checkbox {
+    margin-right: 8px;
+}
+
+.calc-result {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.result-row:last-child {
+    border-bottom: none;
+}
+
+.result-row .saved {
+    color: var(--success-color);
+    font-weight: 500;
+}
+
+.result-row.final {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.result-row.final .highlight {
+    color: var(--secondary-color);
+    font-size: 20px;
+}
+
+.result-tip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #E8F5E9;
+    border-radius: var(--radius-sm);
+    color: var(--success-color);
+    font-size: 13px;
+}
+
+/* 评价分析页样式 */
+.review-search-box {
+    margin-bottom: 12px;
+}
+
+.review-analysis {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.product-header {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg-primary);
+}
+
+.product-header img {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.product-header .product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.product-header .name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.product-header .rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.product-header .rating span {
+    font-size: 14px;
+    color: #FFB800;
+}
+
+/* 情感分析概览 */
+.sentiment-overview {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sentiment-chart {
+    display: flex;
+    height: 32px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.sentiment-chart .positive {
+    background: var(--success-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    transition: width 0.3s;
+}
+
+.sentiment-chart .negative {
+    background: var(--secondary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    transition: width 0.3s;
+}
+
+.sentiment-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* 关键词区域 */
+.keywords-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.keywords-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.keywords-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.keyword-category {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.category-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.category-label.positive {
+    color: var(--success-color);
+}
+
+.category-label.negative {
+    color: var(--secondary-color);
+}
+
+.keyword-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.keyword-tags .van-tag {
+    font-size: 12px;
+    padding: 4px 10px;
+}
+
+/* 精选评价 */
+.reviews-highlight {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.highlight-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.review-item {
+    padding: 12px;
+    background: var(--bg-primary);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+}
+
+.review-item:last-child {
+    margin-bottom: 0;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.review-header .user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.review-header .user img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+}
+
+.review-header .user span {
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.review-content {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.review-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+/* 购买建议 */
+.purchase-advice {
+    padding: 16px;
+}
+
+.advice-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: var(--primary-color);
+}
+
+.advice-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.advice-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.advice-item.positive {
+    color: var(--success-color);
+}
+
+.advice-item.negative {
+    color: var(--secondary-color);
+}
+
+/* 个人中心样式 */
+.profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    margin: -12px -12px 16px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.user-info .info {
+    color: white;
+}
+
+.user-info .name {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.user-info .phone {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.profile-header .van-button {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 统计卡片 */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.stat-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-sm);
+    padding: 12px 8px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* 菜单区块 */
+.menu-section {
+    background: var(--bg-white);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-item:active {
+    background: #f9f9f9;
+}
+
+.menu-item span {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+/* 登录提示页面 */
+.login-required {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    text-align: center;
+}
+
+.login-required h3 {
+    font-size: 20px;
+    color: var(--text-primary);
+    margin: 16px 0 8px;
+}
+
+.login-required p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+/* 搜索页面样式 */
+.search-page {
+    min-height: 100vh;
+    background: var(--bg-primary);
+}
+
+.search-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-white);
+}
+
+.search-history {
+    padding: 16px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.history-header .clear {
+    color: var(--text-tertiary);
+    font-size: 12px;
+}
+
+.history-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hot-searches {
+    padding: 16px;
+}
+
+.hot-title {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.hot-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.search-results {
+    padding: 16px;
+}
+
+.result-category {
+    margin-bottom: 20px;
+}
+
+.category-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.result-category .result-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--bg-white);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+}
+
+.result-category .result-item img {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.result-category .result-item .info {
+    flex: 1;
+}
+
+.result-category .result-item .name {
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.result-category .result-item .price {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--secondary-color);
+}
+
+.result-category .result-item .condition {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.coupon-badge {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF4D4F 100%);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 商品选择器 */
+.product-picker {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.picker-header span {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.picker-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.picker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-white);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.picker-item:active {
+    background: #f0f0f0;
+}
+
+.picker-item img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.picker-item .info {
+    flex: 1;
+}
+
+.picker-item .name {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.picker-item .price {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+/* Vant组件自定义样式覆盖 */
+.van-tabbar {
+    border-top: 1px solid var(--border-color);
+}
+
+.van-tabbar-item__icon {
+    margin-bottom: 2px;
+}
+
+.van-tabs__nav {
+    background: var(--bg-primary);
+}
+
+.van-tab {
+    font-size: 14px;
+}
+
+.van-field__label {
+    font-size: 13px;
+}
+
+.van-button--primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.van-tag--primary {
+    background: var(--primary-color);
+}
+
+.van-tag--type-primary {
+    background: var(--primary-color);
+}
+
+.van-tag--type-success {
+    background: var(--success-color);
+}
+
+.van-tag--type-warning {
+    background: var(--warning-color);
+}
+
+.van-tag--type-danger {
+    background: var(--secondary-color);
+}
+
+.van-search__action {
+    color: var(--primary-color);
+}
+
+.van-overlay {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.van-popup {
+    background: var(--bg-white);
+}
+
+/* 价格异常分析样式 */
+.price-manipulation-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #FFF2F0;
+    border: 1px solid #FFCCC7;
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+    color: var(--secondary-color);
+    font-size: 13px;
+}
+
+.price-manipulation-alert .van-icon {
+    flex-shrink: 0;
+}
+
+/* 响应式调整 */
+@media (min-width: 768px) {
+    .page-content {
+        max-width: 480px;
+        margin: 0 auto;
+        padding-bottom: 100px;
+    }
+    
+    .profile-header {
+        max-width: 480px;
+        margin: -12px auto 16px;
+        border-radius: var(--radius-lg);
+    }
+    
+    .menu-section {
+        max-width: 480px;
+        margin: 0 auto 12px;
+    }
+    
+    .van-tabbar {
+        max-width: 480px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-card,
+.coupon-card,
+.result-item,
+.review-item {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* 安全区域适配 */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+    .van-tabbar {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* 触摸反馈 */
+@media (hover: none) {
+    .product-card:active,
+    .coupon-card:active,
+    .scenario-item:active,
+    .result-item:active,
+    .menu-item:active,
+    .compare-item:active {
+        opacity: 0.8;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    .van-tabbar,
+    .search-header,
+    .page-header {
+        display: none;
+    }
+}
